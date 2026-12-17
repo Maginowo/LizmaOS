@@ -1,0 +1,16 @@
+# Spotify Connect receiver (librespot from raspotify). No login on the Pi:
+# whoever casts uses their own Premium account.
+[Unit]
+Description=Liżma OS – Spotify Connect
+After=pipewire-pulse.service wireplumber.service
+Wants=pipewire-pulse.service wireplumber.service
+ConditionUser=@USER@
+
+[Service]
+EnvironmentFile=/etc/lizmaos/lizmaos.env
+ExecStart=/usr/bin/librespot --name ${LIZMAOS_NAME} --device-type tv --backend ${LIZMAOS_SPOTIFY_BACKEND} --bitrate 320 --initial-volume 90 --disable-audio-cache --onevent /opt/lizmaos/scripts/spotify-event
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=default.target

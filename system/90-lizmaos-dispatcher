@@ -1,0 +1,12 @@
+#!/bin/sh
+# NetworkManager dispatcher: when the Pi joins a (different) hotspot, restart
+# the Spotify and AirPlay receivers so phones on the new network find them.
+# The backend notices the change itself and restarts the YouTube receiver.
+IFACE="$1"
+ACTION="$2"
+[ "$ACTION" = "up" ] || exit 0
+[ "$IFACE" = "lo" ] && exit 0
+. /etc/lizmaos/lizmaos.env 2>/dev/null || exit 0
+[ -n "${LIZMAOS_USER:-}" ] || exit 0
+(sleep 3; systemctl --user -M "$LIZMAOS_USER@" restart lizmaos-spotify.service lizmaos-airplay.service) >/dev/null 2>&1 &
+exit 0

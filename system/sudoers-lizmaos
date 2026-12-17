@@ -1,0 +1,2 @@
+# Lets the TV menu reboot / power off the Pi.
+@USER@ ALL=(root) NOPASSWD: /usr/bin/systemctl reboot, /usr/bin/systemctl poweroff

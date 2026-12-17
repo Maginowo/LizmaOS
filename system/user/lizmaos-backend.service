@@ -1,0 +1,15 @@
+# Liżma OS backend (UI server, mpv, YouTube cast, HDMI-CEC). User service.
+[Unit]
+Description=Liżma OS backend
+After=pipewire-pulse.service wireplumber.service
+Wants=pipewire-pulse.service wireplumber.service
+ConditionUser=@USER@
+
+[Service]
+EnvironmentFile=/etc/lizmaos/lizmaos.env
+ExecStart=/usr/bin/node /opt/lizmaos/backend/src/index.js
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=default.target

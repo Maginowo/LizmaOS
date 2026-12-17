@@ -1,0 +1,16 @@
+{
+  "deviceName": "Liżma OS",
+  "mediaDirs": [
+    { "id": "sd", "label": "Karta SD", "path": "@HOME@/Media" }
+  ],
+  "ui": {
+    "accent": "#ffb86b",
+    "season": "auto",
+    "sunrise": 10,
+    "sunset": 18,
+    "blur": false
+  },
+  "youtube": { "enabled": true, "port": 8099 },
+  "cec": { "enabled": true, "osdName": "Lizma OS", "device": "auto" },
+  "logLevel": "info"
+}

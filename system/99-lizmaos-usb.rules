@@ -1,0 +1,13 @@
+# Mount USB drives read-only under /media/lizmaos/<device> as soon as they are
+# plugged in (Raspberry Pi OS Lite has no desktop automounter). Read-only:
+# pulling the stick out can never corrupt it. systemd unmounts on removal.
+ACTION!="add", GOTO="lizmaos_usb_end"
+SUBSYSTEM!="block", GOTO="lizmaos_usb_end"
+SUBSYSTEMS!="usb", GOTO="lizmaos_usb_end"
+ENV{ID_FS_USAGE}!="filesystem", GOTO="lizmaos_usb_end"
+
+# FAT sticks: utf8 so Polish file names show correctly.
+ENV{ID_FS_TYPE}=="vfat", RUN{program}+="/usr/bin/systemd-mount --no-block --collect --options=ro,nosuid,nodev,noexec,utf8 $devnode /media/lizmaos/%k", GOTO="lizmaos_usb_end"
+RUN{program}+="/usr/bin/systemd-mount --no-block --collect --options=ro,nosuid,nodev,noexec $devnode /media/lizmaos/%k"
+
+LABEL="lizmaos_usb_end"

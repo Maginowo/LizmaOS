@@ -1,0 +1,47 @@
+#!/bin/sh
+# Liżma OS – saved hotspots of the club (NetworkManager). The Pi joins
+# whichever one is in range.
+#
+#   sudo lizmaos-wifi add "Hotspot Ani" "haslo123" [priorytet]
+#   sudo lizmaos-wifi add "Otwarta siec"            (no password)
+#   lizmaos-wifi list
+#   sudo lizmaos-wifi remove "Hotspot Ani"
+set -eu
+
+usage() {
+  sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'
+  exit 1
+}
+
+cmd="${1:-}"
+case "$cmd" in
+  add)
+    [ $# -ge 2 ] || usage
+    ssid="$2"
+    pass="${3:-}"
+    prio="${4:-0}"
+    nmcli connection delete id "$ssid" >/dev/null 2>&1 || true
+    if [ -n "$pass" ]; then
+      nmcli connection add type wifi ifname wlan0 con-name "$ssid" ssid "$ssid" \
+        wifi-sec.key-mgmt wpa-psk wifi-sec.psk "$pass" \
+        connection.autoconnect yes connection.autoconnect-priority "$prio" >/dev/null
+    else
+      nmcli connection add type wifi ifname wlan0 con-name "$ssid" ssid "$ssid" \
+        connection.autoconnect yes connection.autoconnect-priority "$prio" >/dev/null
+    fi
+    echo "Zapisano: $ssid. Pi połączy się z nią, gdy będzie w zasięgu."
+    ;;
+  list)
+    nmcli -f NAME,TYPE,AUTOCONNECT-PRIORITY connection show | awk 'NR==1 || /wifi|wireless/'
+    echo
+    echo "Teraz połączono z:"
+    nmcli -t -f NAME,TYPE connection show --active | awk -F: '$2 ~ /wireless|wifi/ {print "  " $1}'
+    ;;
+  remove)
+    [ $# -ge 2 ] || usage
+    nmcli connection delete id "$2"
+    ;;
+  *)
+    usage
+    ;;
+esac

@@ -1,0 +1,5 @@
+# PAM stack for lizmaos-kiosk.service: gives cage a real logind session on seat0.
+auth           required        pam_unix.so nullok
+account        required        pam_unix.so
+session        required        pam_unix.so
+session        required        pam_systemd.so

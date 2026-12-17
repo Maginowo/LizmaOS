@@ -1,0 +1,21 @@
+# Lets phones pair with the Pi as a Bluetooth speaker without a PIN.
+[Unit]
+Description=Liżma OS – Bluetooth speaker pairing
+After=bluetooth.service
+Requires=bluetooth.service
+
+[Service]
+Type=simple
+EnvironmentFile=-/etc/lizmaos/lizmaos.env
+ExecStartPre=/bin/sleep 2
+ExecStartPre=-/usr/sbin/rfkill unblock bluetooth
+ExecStartPre=-/usr/bin/bluetoothctl power on
+ExecStartPre=-/usr/bin/bluetoothctl system-alias ${LIZMAOS_NAME}
+ExecStartPre=-/usr/bin/bluetoothctl discoverable on
+ExecStartPre=-/usr/bin/bluetoothctl pairable on
+ExecStart=/usr/bin/bt-agent --capability=NoInputNoOutput
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=bluetooth.target

@@ -1,0 +1,3 @@
+#!/bin/sh
+# librespot --onevent runs this without arguments; the event is in the environment.
+exec /usr/bin/node /opt/lizmaos/scripts/hook.mjs spotify

@@ -1,0 +1,33 @@
+# Liżma OS – the TV screen: cage (Wayland kiosk compositor) + Chromium on tty1.
+# Installed to /etc/systemd/system by install.sh (@USER@ is replaced).
+[Unit]
+Description=Liżma OS kiosk (cage + Chromium)
+After=systemd-user-sessions.service plymouth-quit-wait.service dbus.socket systemd-logind.service
+Wants=dbus.socket systemd-logind.service
+Conflicts=getty@tty1.service
+After=getty@tty1.service
+Before=graphical.target
+ConditionPathExists=/dev/tty0
+
+[Service]
+Type=simple
+User=@USER@
+PAMName=lizmaos-kiosk
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+StandardInput=tty-fail
+StandardOutput=journal
+StandardError=journal
+UtmpIdentifier=tty1
+UtmpMode=user
+Environment=XDG_SESSION_TYPE=wayland
+EnvironmentFile=-/etc/lizmaos/lizmaos.env
+ExecStart=/usr/bin/cage -d -- /opt/lizmaos/system/session.sh
+ExecStartPost=-+/usr/bin/chvt 1
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=graphical.target

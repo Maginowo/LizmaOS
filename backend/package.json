@@ -1,0 +1,19 @@
+{
+  "name": "lizmaos-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Liżma OS backend: UI server, mpv playback, cast receivers, HDMI-CEC remote",
+  "type": "module",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0",
+    "yt-cast-receiver": "^2.1.0"
+  }
+}
