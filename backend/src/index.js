@@ -102,6 +102,7 @@ function routeKey(key) {
 
 cec.on('key', routeKey);
 playback.on('key', routeKey);
+network.once('ready', () => youtube.start());
 network.on('changed', () => {
   log.info('network changed – re-announcing cast receivers');
   youtube.restart();
@@ -113,7 +114,6 @@ network.start();
 bluetooth.start();
 services.start();
 cec.start();
-youtube.start();
 
 async function shutdown() {
   log.info('shutting down');

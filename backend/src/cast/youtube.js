@@ -58,6 +58,7 @@ export class YouTube {
     if (!this.cfg.youtube?.enabled || this.child || this.starting) return;
     if (!this.store.get().network.online) {
       this.store.update('cast.youtube', { available: false });
+      this.scheduleRetry();
       return;
     }
     this.starting = true;
@@ -163,7 +164,12 @@ export class YouTube {
     });
     if (!allowed) return false;
     this.store.update('cast.youtube', { playing: true });
-    const ok = await this.playback.ytLoad(video.id, position);
+    let ok = false;
+    try {
+      ok = await this.playback.ytLoad(video.id, position);
+    } catch (err) {
+      log.warn(`cannot open player: ${err.message}`);
+    }
     this.store.update('cast.youtube', { playing: ok, title: ok ? this.playback.session?.title ?? null : null });
     if (ok && this.vol.level !== 100) await this.raw('volume', this.vol.level);
     if (!ok) log.warn(`could not play video ${video.id} (yt-dlp failed?)`);

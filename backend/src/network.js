@@ -44,7 +44,10 @@ export class Network extends EventEmitter {
   async poll() {
     const r = await run('nmcli', ['-t', '-f', 'NAME,TYPE,DEVICE', 'connection', 'show', '--active']);
     if (r.code === -1) {
-      if (!this.warned) log.warn('nmcli not found – network status unavailable');
+      if (!this.warned) {
+        log.warn('nmcli not found – network status unavailable');
+        this.emit('ready', null);
+      }
       this.warned = true;
       return;
     }
@@ -56,7 +59,8 @@ export class Network extends EventEmitter {
       const first = this.current === undefined;
       this.current = key;
       log.info(act ? `connected: ${act.name} (${ip})` : 'offline');
-      if (!first) this.emit('changed', act);
+      if (first) this.emit('ready', act);
+      else this.emit('changed', act);
     }
   }
 

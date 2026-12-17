@@ -48,7 +48,12 @@ export class Playback extends EventEmitter {
   }
 
   async open(owner, kind, options, files = [], meta = {}) {
-    await this.stop();
+    this.replacing = owner;
+    try {
+      await this.stop();
+    } finally {
+      this.replacing = null;
+    }
     const mpv = new MpvProcess({ runtimeDir: this.cfg.runtimeDir, configDir: this.cfg.mpvConfigDir });
     const session = { owner, kind, title: null, artist: null, paused: false, position: 0, duration: 0, index: 0, count: files.length || 1, ...meta };
     this.mpv = mpv;
@@ -63,7 +68,8 @@ export class Playback extends EventEmitter {
       this.mpv = null;
       this.session = null;
       this.store.set('playback', null);
-      this.emit('ended', session);
+      // `replacedBy`: owner of the session that is about to start, if any.
+      this.emit('ended', session, { replacedBy: this.replacing });
     });
     this.publish(true);
     const args = [...options, ...this.extraArgs];

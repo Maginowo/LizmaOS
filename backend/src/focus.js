@@ -24,7 +24,10 @@ export class Focus {
     this.timer = null;
 
     playback.on('started', (s) => s.owner === 'local' && this.onLocalStarted());
-    playback.on('ended', (s) => s.owner === 'local' && this.onLocalEnded());
+    playback.on('ended', (s, info) => {
+      // Another local file is starting right away: casts stay where they are.
+      if (s.owner === 'local' && info?.replacedBy !== 'local') this.onLocalEnded();
+    });
   }
 
   get localBusy() {

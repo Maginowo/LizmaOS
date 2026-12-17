@@ -15,6 +15,8 @@ const DEFAULTS = {
     sunrise: 10,
     sunset: 18,
     blur: false,
+    intro: 'random',
+    introSound: true,
   },
   youtube: { enabled: true, port: 8099 },
   audio: { sink: 'hdmi' },
