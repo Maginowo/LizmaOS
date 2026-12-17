@@ -9,6 +9,7 @@ export class SettingsScreen {
     this.idx = 0;
     this.confirm = null;
     this.actions = [
+      { id: 'intro', label: 'Pokaż intro', icon: 'sparkle' },
       { id: 'reload', label: 'Odśwież interfejs', icon: 'refresh' },
       { id: 'restart-cast', label: 'Restart usług cast', icon: 'cast' },
       { id: 'reboot', label: 'Uruchom ponownie Pi', icon: 'refresh', confirm: true },
@@ -71,18 +72,32 @@ export class SettingsScreen {
     }
     this.confirm = null;
     if (a.id === 'reload') location.reload();
+    else if (a.id === 'intro') this.ctx.playIntro();
     else this.ctx.send({ type: 'system', action: a.id });
     this.render();
   }
 
   onKey(key) {
+    // Seven times ← opens the secret menu (and the TV counts down from four).
+    if (key === 'left') {
+      this.lefts = (this.lefts ?? 0) + 1;
+      const left = 7 - this.lefts;
+      if (left <= 0) {
+        this.lefts = 0;
+        this.ctx.go('secrets');
+      } else if (left <= 3) {
+        this.ctx.notice(left === 1 ? 'Jeszcze raz…' : `Jeszcze ${left} razy…`);
+      }
+      return true;
+    }
+    this.lefts = 0;
     if (key === 'up' || key === 'down') {
       this.idx = Math.max(0, Math.min(this.actions.length - 1, this.idx + (key === 'up' ? -1 : 1)));
       this.confirm = null;
       this.render();
     } else if (key === 'ok') this.run();
     else if (key === 'back' || key === 'menu') this.ctx.go('home');
-    else return ['left', 'right'].includes(key);
+    else return key === 'right';
     return true;
   }
 }

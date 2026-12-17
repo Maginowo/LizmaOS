@@ -8,7 +8,9 @@
     "season": "auto",
     "sunrise": 10,
     "sunset": 18,
-    "blur": false
+    "blur": false,
+    "intro": "random",
+    "introSound": true
   },
   "youtube": { "enabled": true, "port": 8099 },
   "cec": { "enabled": true, "osdName": "Lizma OS", "device": "auto" },

@@ -1,0 +1,100 @@
+/* Startup intros (see js/intro.js). Everything sits on #stage, 1920×1080. */
+.intro { position: absolute; inset: 0; z-index: 100; background: #05070f; overflow: hidden; opacity: 1; }
+.intro.out { opacity: 0; }
+.intro-canvas { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+.intro-canvas.pixelated { image-rendering: pixelated; }
+
+.intro-logo { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 30px; white-space: nowrap; }
+.intro-logo .w { font-family: var(--display); font-weight: 700; font-size: 230px; letter-spacing: -8px; line-height: 1; color: #fff; }
+.intro-logo .os { font-family: var(--display); font-weight: 700; font-size: 84px; line-height: 1; color: #0a0e1a; background: var(--accent); padding: 12px 28px; border-radius: 24px; margin-top: 40px; }
+
+/* terminal */
+.intro-terminal { background: #0b0703; }
+.term { position: absolute; inset: 90px 120px; font-family: "DejaVu Sans Mono", "Liberation Mono", monospace; color: #ffb547; text-shadow: 0 0 6px rgba(255, 170, 60, .7); }
+.term pre { margin: 0; font: inherit; font-size: 30px; line-height: 1.55; white-space: pre-wrap; }
+.term b { color: #ffe0a8; }
+.term .ok { color: #8dff9c; text-shadow: 0 0 6px rgba(120, 255, 140, .6); }
+.term .warn { color: #ff6b5a; text-shadow: 0 0 6px rgba(255, 90, 70, .6); }
+.term .cur { animation: lzBlink 1s steps(1) infinite; }
+@keyframes lzBlink { 50% { opacity: 0 } }
+.intro-logo.amber .w { color: #ffb547; text-shadow: 0 0 18px rgba(255, 170, 60, .7); }
+.intro-logo.amber .os { background: #ffb547; box-shadow: 0 0 24px rgba(255, 170, 60, .6); }
+.intro-logo.amber { animation: lzPowerOn .6s ease-out both; }
+@keyframes lzPowerOn { 0% { transform: translate(-50%, -50%) scale(1, .01); filter: brightness(4) } 40% { transform: translate(-50%, -50%) scale(1, .01) } 100% { transform: translate(-50%, -50%) scale(1, 1); filter: none } }
+.term-sub { position: absolute; left: 50%; top: 72%; transform: translateX(-50%); font-size: 34px; color: #ffb547; }
+.crt { position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(180deg, rgba(0, 0, 0, .22) 0 2px, transparent 2px 4px), radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, .65) 100%); }
+
+/* ink */
+.ink-logo { opacity: 0; animation: lzInk 1.6s ease-out 3.9s both; }
+.ink-logo .w { text-shadow: 0 0 40px rgba(255, 255, 255, .45); }
+@keyframes lzInk { from { opacity: 0; filter: blur(28px); transform: translate(-50%, -50%) scale(1.15) } to { opacity: 1; filter: blur(0); transform: translate(-50%, -50%) scale(1) } }
+
+/* vhs */
+.vhs-osd { position: absolute; inset: 70px 90px; font-family: "DejaVu Sans Mono", monospace; font-weight: 700; font-size: 46px; color: #f2f2f2; text-shadow: 3px 3px 0 #000; opacity: 0; }
+.vhs-osd span { position: absolute; }
+.vhs-osd .tl { left: 0; top: 0; } .vhs-osd .tr { right: 0; top: 0; }
+.vhs-osd .bl { left: 0; bottom: 0; } .vhs-osd .br { right: 0; bottom: 0; }
+.scan { position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(180deg, rgba(0, 0, 0, .28) 0 3px, transparent 3px 6px), radial-gradient(ellipse at center, transparent 60%, rgba(0, 0, 0, .55) 100%); }
+
+/* neon */
+.intro-neon { background: #0b0710; }
+.neon-wall { position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(255, 60, 140, .16), transparent 60%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .035) 0 2px, transparent 2px 60px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .03) 0 2px, transparent 2px 120px),
+    #120b18; }
+.neon { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 70px;
+  -webkit-box-reflect: below 30px linear-gradient(transparent 60%, rgba(255, 255, 255, .18)); }
+.neon-row { display: flex; align-items: center; gap: 6px; }
+.nl { font-family: var(--display); font-size: 230px; font-weight: 700; letter-spacing: -4px; line-height: 1; color: #3a1a2a; opacity: .5;
+  animation: lzNeon 1.1s linear var(--d) both; }
+.nos { margin-left: 40px; margin-top: 40px; font-family: var(--display); font-weight: 700; font-size: 84px; line-height: 1; padding: 12px 28px; border-radius: 24px; border: 6px solid #234; color: #234;
+  animation: lzNeonBox 1.1s linear var(--d) both; }
+.neon-sign { font-family: var(--display); font-weight: 600; font-size: 54px; color: #1e3326; letter-spacing: 6px; animation: lzNeonSign 1.2s linear var(--d) both; }
+@keyframes lzNeon {
+  0%, 9%, 13%, 30%, 34% { color: #3a1a2a; opacity: .5; text-shadow: none }
+  10%, 12%, 31%, 33%, 40%, 100% { color: #fff0f6; opacity: 1; text-shadow: 0 0 6px #fff, 0 0 18px #ff4fa0, 0 0 42px #ff2a88, 0 0 90px #ff2a88 }
+}
+@keyframes lzNeonBox {
+  0%, 9%, 13%, 30%, 34% { color: #234; border-color: #234; box-shadow: none; text-shadow: none }
+  10%, 12%, 31%, 33%, 40%, 100% { color: #e8fdff; border-color: #bff6ff; text-shadow: 0 0 8px #5ff, 0 0 30px #2de; box-shadow: 0 0 14px #5ff, 0 0 40px #2de, inset 0 0 18px #2de }
+}
+@keyframes lzNeonSign {
+  0%, 9%, 13%, 30%, 34%, 60%, 63% { color: #1e3326; text-shadow: none }
+  10%, 12%, 31%, 33%, 40%, 59%, 64%, 100% { color: #eafff0; text-shadow: 0 0 6px #fff, 0 0 20px #4dff88, 0 0 50px #22dd66 }
+}
+
+/* space */
+.space-logo { opacity: 0; animation: lzSpaceLogo 1.4s ease-out 3.4s both; }
+.space-logo .w { text-shadow: 0 0 30px rgba(170, 200, 255, .6); }
+@keyframes lzSpaceLogo { from { opacity: 0; letter-spacing: 30px } to { opacity: 1 } }
+
+/* cube */
+.intro-cube { background: radial-gradient(ellipse at 50% 45%, #1b2246 0%, #05070f 70%); }
+.cube-scene { position: absolute; inset: 0; perspective: 1400px; }
+.cube-wrap { position: absolute; left: 50%; top: 50%; width: 220px; height: 220px; margin: -110px 0 0 -110px;
+  animation: lzCubeMove .9s cubic-bezier(.6, 0, .3, 1) 2.2s both; }
+.cube { position: absolute; inset: 0; transform-style: preserve-3d; animation: lzCubeSpin 2.3s cubic-bezier(.15, .6, .25, 1) both; }
+.face { position: absolute; inset: 0; border-radius: 26px; display: flex; align-items: center; justify-content: center;
+  font-family: var(--display); font-weight: 700; font-size: 84px; color: #0a0e1a; backface-visibility: hidden;
+  background: linear-gradient(135deg, var(--accent), #ff6f91); box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .35); }
+.face.front { transform: translateZ(110px); }
+.face.back { transform: rotateY(180deg) translateZ(110px); background: linear-gradient(135deg, #8b5cff, #4f8bff); }
+.face.right { transform: rotateY(90deg) translateZ(110px); background: linear-gradient(135deg, #2fd3c5, #4f8bff); }
+.face.left { transform: rotateY(-90deg) translateZ(110px); background: linear-gradient(135deg, #ff5fa2, #8b5cff); }
+.face.top { transform: rotateX(90deg) translateZ(110px); background: linear-gradient(135deg, #ffd25a, var(--accent)); }
+.face.bottom { transform: rotateX(-90deg) translateZ(110px); background: linear-gradient(135deg, #ff7a45, #ff5fa2); }
+@keyframes lzCubeSpin { from { transform: rotateX(-720deg) rotateY(1080deg) scale(.2) } to { transform: rotateX(0) rotateY(0) scale(1) } }
+/* the cube lands where the OS badge of the logo is, then turns into it */
+@keyframes lzCubeMove { to { transform: translate(292px, 22px) scale(.82); opacity: 0 } }
+.cube-logo .w { clip-path: inset(0 0 0 100%); animation: lzReveal .9s cubic-bezier(.3, .8, .3, 1) 2.55s forwards; }
+.cube-logo .os { opacity: 0; animation: lzFadeIn .3s ease 2.85s forwards; }
+.cube-logo::after { content: ''; position: absolute; inset: -20px -40px; background: linear-gradient(100deg, transparent 35%, rgba(255, 255, 255, .55) 50%, transparent 65%);
+  background-size: 300% 100%; background-repeat: no-repeat; background-position: 120% 0; mix-blend-mode: overlay; animation: lzSweep 1.1s ease 4s forwards; }
+@keyframes lzReveal { to { clip-path: inset(0 0 0 0) } }
+@keyframes lzFadeIn { to { opacity: 1 } }
+@keyframes lzSweep { to { background-position: -20% 0 } }
+.cube-sub { position: absolute; left: 50%; top: 66%; transform: translateX(-50%); font-family: var(--display); font-size: 30px; letter-spacing: 14px; color: #9aa6d8; opacity: 0; animation: lzFadeIn 1s ease 3.6s forwards; white-space: nowrap; }

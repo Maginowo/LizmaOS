@@ -5,20 +5,27 @@ import { HomeScreen } from './home.js';
 import { FilesScreen } from './files.js';
 import { CastScreen } from './cast.js';
 import { SettingsScreen } from './settings.js';
+import { SecretsScreen } from './secretscreen.js';
+import { Secrets } from './secrets.js';
+import { IntroPlayer, INTRO_NAMES } from './intro.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 
-// ---- clock (URL ?hour=21.5 or ?speed=600 for previews) -----------------------
+// ---- clock (URL ?hour=21.5, ?speed=600 or ?date=2026-12-24 for previews) ------
 const startedAt = Date.now();
 function clock() {
   const now = new Date();
+  if (params.has('date')) {
+    const [y, m, d] = params.get('date').split('-').map(Number);
+    if (y && m && d) now.setFullYear(y, m - 1, d);
+  }
   if (params.has('hour')) {
     const h = Number(params.get('hour'));
     now.setHours(Math.floor(h), Math.round((h % 1) * 60), 0, 0);
   } else if (params.has('speed')) {
     const d = new Date(now);
-    d.setHours(8, 0, 0, 0);
+    d.setHours(params.has('from') ? Number(params.get('from')) : 8, 0, 0, 0);
     return new Date(d.getTime() + (Date.now() - startedAt) * Number(params.get('speed')));
   }
   return now;
@@ -55,7 +62,14 @@ const ctx = {
     ctx.noticeTimer = setTimeout(() => { n.hidden = true; }, 4000);
   },
   clock,
+  get current() {
+    return current;
+  },
+  playIntro(name) {
+    return playIntro(name);
+  },
 };
+ctx.secrets = new Secrets(ctx);
 
 // ---- scene ---------------------------------------------------------------------
 let scene;
@@ -65,6 +79,8 @@ function startScene(ui) {
     sunset: ui.sunset,
     season: params.get('season') || ui.season,
     clock,
+    onBoom: () => ctx.secrets.unlock('moon'),
+    onDyson: () => ctx.secrets.unlock('dyson'),
   });
   ctx.scene = scene;
   tick();
@@ -76,10 +92,12 @@ function tick() {
   scene.update(now);
   const ink = scene.L > 0.55 ? '#0d1430' : '#eef2ff';
   document.documentElement.style.setProperty('--ink', ink);
-  $('clock-time').textContent = now.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
+  const hhmm = now.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }).split(':');
+  $('clock-time').innerHTML = `${hhmm[0]}<span class="colon">:</span>${hhmm[1]}`;
   $('clock-date').textContent = now.toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' });
   $('moon-phase').textContent = scene.phaseName ?? PHASE_NAMES[0];
   $('season-name').textContent = scene.seasonLabel ?? '';
+  ctx.secrets.tick(now);
   screens.home.tick(now);
 }
 
@@ -89,6 +107,7 @@ const screens = {
   files: new FilesScreen(ctx),
   cast: new CastScreen(ctx),
   settings: new SettingsScreen(ctx),
+  secrets: new SecretsScreen(ctx),
 };
 let current = 'home';
 
@@ -98,6 +117,10 @@ function showScreen(name, arg) {
   current = name;
   for (const n of Object.keys(screens)) $(`screen-${n}`).hidden = n !== name;
   $('useless').hidden = name !== 'home';
+  const panel = $(`screen-${name}`);
+  panel.classList.remove('enter');
+  void panel.offsetWidth;
+  panel.classList.add('enter');
   document.body.className = document.body.className.replace(/\bscreen-\w+/g, '').trim() + ` screen-${name}`;
   screens[name].show(arg);
 }
@@ -153,6 +176,7 @@ function fmtTime(sec) {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
+const EQ = '<span class="eq"><i></i><i></i><i></i><i></i></span>';
 function renderNowPlaying(s) {
   const el = $('nowplaying');
   const p = s.playback;
@@ -160,7 +184,7 @@ function renderNowPlaying(s) {
   let info = null;
   if (p && p.kind === 'audio') {
     info = {
-      icon: p.paused ? icon.pause(28) : icon.music(28),
+      icon: p.paused ? icon.pause(28) : EQ,
       title: p.title || 'Muzyka',
       sub: [p.artist, `${p.index + 1}/${p.count}`, `${fmtTime(p.position)} / ${fmtTime(p.duration)}`, p.paused ? 'pauza' : null].filter(Boolean).join(' · '),
       progress: p.duration ? p.position / p.duration : 0,
@@ -168,11 +192,11 @@ function renderNowPlaying(s) {
   } else if (c.spotify.playing && c.spotify.track) {
     info = { icon: icon.spotify(28), art: c.spotify.track.cover, title: c.spotify.track.title, sub: `${c.spotify.track.artists ?? ''} · Spotify` };
   } else if (c.spotify.playing) {
-    info = { icon: icon.spotify(28), title: 'Spotify', sub: 'Gra z telefonu' };
+    info = { icon: EQ, title: 'Spotify', sub: 'Gra z telefonu' };
   } else if (c.airplay.playing) {
-    info = { icon: icon.airplay(28), title: 'AirPlay', sub: 'Gra z iPhone’a / Maca' };
+    info = { icon: EQ, title: 'AirPlay', sub: 'Gra z iPhone’a / Maca' };
   } else if (c.bluetooth.playing) {
-    info = { icon: icon.bluetooth(28), title: c.bluetooth.devices[0] ?? 'Bluetooth', sub: 'Gra przez Bluetooth' };
+    info = { icon: EQ, title: c.bluetooth.devices[0] ?? 'Bluetooth', sub: 'Gra przez Bluetooth' };
   }
   if (!info) {
     el.hidden = true;
@@ -198,6 +222,7 @@ function onState(s) {
     document.body.classList.toggle('fx-blur', !!s.ui.blur);
     startScene(s.ui);
     showScreen('home');
+    bootIntro(s);
   }
   renderHeader(s);
   renderNowPlaying(s);
@@ -212,6 +237,11 @@ function onState(s) {
 // ---- key dispatch ----------------------------------------------------------------
 function handleKey(key) {
   if (!ctx.state) return;
+  if (intro.running) {
+    intro.skip();
+    return;
+  }
+  if (ctx.secrets.onKey(key, current)) return;
   if (ctx.state.toast && toastKey(key)) return;
   if (screens[current].onKey(key)) return;
   const p = ctx.state.playback;
@@ -228,6 +258,13 @@ document.addEventListener('keydown', (e) => {
   e.preventDefault();
   handleKey(key);
 });
+
+// A click anywhere skips the intro too.
+document.addEventListener('click', (e) => {
+  if (!intro.running) return;
+  e.stopPropagation();
+  intro.skip();
+}, true);
 
 // Air mouse: hide the pointer when it is idle.
 let cursorTimer;
@@ -247,6 +284,45 @@ function fit() {
 }
 addEventListener('resize', fit);
 fit();
+
+// ---- intros ------------------------------------------------------------------------
+const intro = new IntroPlayer($('stage'));
+intro.onStart = (name) => {
+  let seen = [];
+  try {
+    seen = JSON.parse(localStorage.getItem('lizma.introsSeen')) ?? [];
+  } catch { /* ignore */ }
+  if (!seen.includes(name)) seen.push(name);
+  try {
+    localStorage.setItem('lizma.introsSeen', JSON.stringify(seen));
+  } catch { /* ignore */ }
+  if (Object.keys(INTRO_NAMES).every((n) => seen.includes(n))) setTimeout(() => ctx.secrets.unlock('cinema'), 6500);
+};
+
+function playIntro(name) {
+  const s = ctx.state;
+  const c = s.cast;
+  intro.sound = s.ui.introSound !== false;
+  return intro.play(name, {
+    accent: s.ui.accent || '#ffb86b',
+    phaseName: scene?.phaseName,
+    // Never talk over something that is already playing.
+    mute: !!(s.playback || c.spotify.playing || c.airplay.playing || c.bluetooth.playing || c.youtube.playing),
+  });
+}
+
+/** Once per start of the kiosk browser (= once per boot), unless turned off. */
+function bootIntro(s) {
+  const want = params.get('intro') ?? s.ui.intro ?? 'random';
+  if (want === 'off' || want === 'none') return;
+  if (!params.has('intro')) {
+    try {
+      if (sessionStorage.getItem('lizma.introShown')) return;
+      sessionStorage.setItem('lizma.introShown', '1');
+    } catch { /* ignore */ }
+  }
+  playIntro(INTRO_NAMES[want] ? want : null);
+}
 
 // ---- backend connection ------------------------------------------------------------
 let ws;

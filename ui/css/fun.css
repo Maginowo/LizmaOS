@@ -1,0 +1,117 @@
+/* Hidden features (js/secrets.js) and their screen. */
+
+/* achievement popup */
+#achievement {
+  position: absolute; left: 50%; top: 40px; z-index: 60; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 18px; padding: 14px 28px 14px 16px; border-radius: 22px;
+  background: linear-gradient(135deg, rgba(40, 30, 10, .96), rgba(24, 20, 40, .96));
+  border: 2px solid #ffd25a; box-shadow: 0 0 0 6px rgba(255, 210, 90, .12), 0 24px 60px rgba(0, 0, 0, .45);
+}
+#achievement.show { animation: lzAch 4.8s cubic-bezier(.2, .9, .3, 1.2) both; }
+@keyframes lzAch {
+  0% { transform: translate(-50%, -140px) scale(.9); opacity: 0 }
+  10%, 88% { transform: translate(-50%, 0) scale(1); opacity: 1 }
+  100% { transform: translate(-50%, -140px); opacity: 0 }
+}
+.ach-icon { width: 60px; height: 60px; border-radius: 16px; display: flex; align-items: center; justify-content: center; color: #1a1200;
+  background: radial-gradient(circle at 35% 30%, #fff3b0, #ffd25a 45%, #e09a1a); box-shadow: 0 0 22px rgba(255, 210, 90, .6); }
+.ach-label { font-size: 15px; letter-spacing: 2px; text-transform: uppercase; color: #ffd25a; }
+.ach-name { font-family: var(--display); font-size: 30px; font-weight: 700; }
+
+/* secret screen */
+.secrets { display: grid; grid-template-columns: 1fr 560px; gap: 36px; flex: 1; min-height: 0; }
+.ach-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-content: start; }
+.ach { display: flex; gap: 14px; align-items: center; padding: 14px 18px; border-radius: 16px; background: rgba(255, 255, 255, .04); color: #7d87a6; }
+.ach b { display: block; font-size: 21px; color: #a8b1cc; }
+.ach small { display: block; font-size: 15px; margin-top: 2px; }
+.ach-ic { width: 44px; height: 44px; flex: none; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, .06); }
+.ach.got { background: rgba(255, 210, 90, .08); color: #d9c79a; }
+.ach.got b { color: #fff3d0; }
+.ach.got .ach-ic { color: #1a1200; background: radial-gradient(circle at 35% 30%, #fff3b0, #ffd25a 45%, #e09a1a); }
+#secrets-list .row { min-height: 62px; }
+#secrets-list .row-name { font-size: 22px; }
+
+/* new year countdown */
+.countdown { margin-top: 10px; font-family: var(--display); font-weight: 700; font-size: 26px; color: var(--accent); }
+.countdown.final { font-size: 64px; animation: lzPulse 1s ease-in-out infinite; }
+@keyframes lzPulse { 50% { transform: scale(1.12) } }
+
+/* shooting star */
+.shooting-star { position: absolute; width: 260px; height: 3px; transform-origin: right center; pointer-events: auto; cursor: pointer;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), #fff 85%, #fff); border-radius: 3px;
+  rotate: var(--a); animation: lzShoot 1.3s cubic-bezier(.3, .1, .6, 1) forwards; filter: drop-shadow(0 0 6px #cfe0ff); }
+.shooting-star::after { content: ''; position: absolute; right: -4px; top: -3px; width: 9px; height: 9px; border-radius: 50%; background: #fff; box-shadow: 0 0 14px 4px #dfe9ff; }
+@keyframes lzShoot { from { translate: 0 0; opacity: 0; scale: .3 1 } 15% { opacity: 1 } 70% { opacity: 1 } to { translate: 620px 300px; opacity: 0; scale: 1 1 } }
+.shooting-star.caught { animation: lzCaught .8s ease-out forwards; }
+@keyframes lzCaught { to { opacity: 0; scale: 2 6; filter: drop-shadow(0 0 30px #ffd25a) } }
+
+.fireworks { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+
+/* holidays */
+.holiday.tree { position: absolute; left: 1470px; top: 500px; width: 300px; height: 330px; scale: .85; }
+.tree-body { position: absolute; left: 30px; top: 22px; width: 240px; height: 260px;
+  background: linear-gradient(180deg, #2f8a4f, #1d5d36); clip-path: polygon(50% 0, 64% 22%, 58% 22%, 78% 48%, 70% 48%, 94% 82%, 6% 82%, 30% 48%, 22% 48%, 42% 22%, 36% 22%); }
+.tree-trunk { position: absolute; left: 132px; top: 230px; width: 36px; height: 50px; background: #6b4226; border-radius: 4px; z-index: -1; }
+.tree-star { position: absolute; left: 132px; top: 0; width: 36px; height: 36px; background: #ffd25a; z-index: 2;
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); filter: drop-shadow(0 0 10px #ffd25a); animation: lzTw 2.5s ease-in-out infinite; }
+.holiday.tree i { position: absolute; width: 11px; height: 11px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px 3px var(--c); animation: lzBulb 1.6s ease-in-out infinite; z-index: 1; }
+@keyframes lzBulb { 50% { opacity: .25; box-shadow: none } }
+.pumpkin { position: absolute; top: 880px; width: 110px; height: 86px; border-radius: 50% / 55%; background: radial-gradient(circle at 35% 35%, #ffb45a, #e8731c 60%, #b5500e); transform-origin: bottom; }
+.pumpkin::before { content: ''; position: absolute; left: 50px; top: -16px; width: 12px; height: 20px; background: #4f6b2a; border-radius: 4px; }
+.pumpkin i { position: absolute; top: 26px; width: 18px; height: 16px; background: #ffe066; clip-path: polygon(50% 0, 100% 100%, 0 100%); box-shadow: 0 0 10px #ffd23f; }
+.pumpkin i:first-child { left: 26px; } .pumpkin i:nth-child(2) { left: 64px; }
+.pumpkin b { position: absolute; left: 30px; top: 54px; width: 50px; height: 12px; background: #ffe066; clip-path: polygon(0 0, 100% 0, 85% 100%, 70% 40%, 55% 100%, 40% 40%, 25% 100%, 10% 40%); }
+
+/* confetti */
+.confetti { position: absolute; inset: 0; z-index: 55; pointer-events: none; overflow: hidden; }
+.confetti i { position: absolute; top: -30px; width: 14px; height: 9px; border-radius: 2px; animation: lzConfetti linear both; }
+@keyframes lzConfetti { to { transform: translate(var(--x), 1160px) rotate(var(--r)) } }
+
+/* disco */
+#disco { position: absolute; inset: 0; z-index: 15; pointer-events: none; overflow: hidden; }
+#disco.out { opacity: 0; transition: opacity .7s; }
+.disco-string { position: absolute; left: 1239px; top: 0; width: 2px; height: 120px; background: #c9cfdf; animation: lzDrop 1.2s cubic-bezier(.3, 1.4, .5, 1) both; }
+.disco-ball { position: absolute; left: 1180px; top: 110px; width: 120px; height: 120px; border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 30%, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0) 28%),
+    repeating-linear-gradient(0deg, rgba(40, 46, 70, .35) 0 2px, transparent 2px 13px),
+    repeating-linear-gradient(90deg, rgba(40, 46, 70, .35) 0 2px, transparent 2px 13px),
+    radial-gradient(circle at 40% 35%, #f3f6ff, #9aa3c0 70%, #5c6582);
+  box-shadow: 0 0 60px rgba(255, 255, 255, .5), inset -10px -12px 24px rgba(0, 0, 0, .35);
+  animation: lzDrop 1.2s cubic-bezier(.3, 1.4, .5, 1) both, lzGlint .5s steps(2) infinite; }
+@keyframes lzGlint { 50% { filter: brightness(1.25) hue-rotate(40deg) } }
+@keyframes lzDrop { from { translate: 0 -260px } }
+@keyframes lzSpin { to { rotate: 360deg } }
+.disco-light { position: absolute; left: 1240px; top: 170px; width: 1300px; height: 260px; margin-top: -130px; transform-origin: 0 50%;
+  background: radial-gradient(ellipse at 100% 50%, hsla(calc(var(--i) * 60), 100%, 65%, .4), transparent 60%);
+  animation: lzSweepLight 4s ease-in-out calc(var(--i) * -0.7s) infinite alternate; mix-blend-mode: screen; }
+@keyframes lzSweepLight { from { rotate: calc(20deg + var(--i) * 10deg) } to { rotate: calc(160deg - var(--i) * 10deg) } }
+body.disco .tile, body.disco #useless, body.disco .logo-os { animation: lzBeat .5s ease-in-out infinite; }
+body.disco .sky { filter: hue-rotate(0deg); animation: lzHue 4s linear infinite; }
+@keyframes lzBeat { 0%, 100% { scale: 1 } 12% { scale: 1.035 } }
+@keyframes lzHue { to { filter: hue-rotate(360deg) } }
+
+/* UFO */
+#ufo { position: absolute; left: 0; top: 0; width: 220px; height: 120px; z-index: 18; pointer-events: none; translate: 2200px 300px; }
+#ufo.arrive { animation: lzUfoIn 1.9s cubic-bezier(.3, .8, .3, 1) forwards; }
+#ufo.leave { animation: lzUfoOut 2s cubic-bezier(.6, 0, .8, .4) forwards; }
+@keyframes lzUfoIn { from { translate: 2200px 200px } to { translate: 1580px 560px } }
+@keyframes lzUfoOut { from { translate: 1580px 560px } to { translate: 2300px -200px } }
+.ufo-dome { position: absolute; left: 70px; top: 6px; width: 80px; height: 50px; border-radius: 40px 40px 10px 10px; background: radial-gradient(circle at 40% 30%, #e6fbff, #7fd8ff 50%, #3b8fc4); opacity: .9; }
+.ufo-body { position: absolute; left: 0; top: 40px; width: 220px; height: 44px; border-radius: 50%; background: linear-gradient(180deg, #c9d2e6, #7c869e); box-shadow: 0 6px 20px rgba(0, 0, 0, .35); }
+.ufo-body i { position: absolute; top: 16px; width: 12px; height: 12px; border-radius: 50%; background: #ffd25a; box-shadow: 0 0 10px #ffd25a; animation: lzBulb .6s steps(2) infinite; }
+.ufo-body i:nth-child(1) { left: 26px; } .ufo-body i:nth-child(2) { left: 66px; animation-delay: .15s }
+.ufo-body i:nth-child(3) { left: 104px; animation-delay: .3s } .ufo-body i:nth-child(4) { left: 142px; animation-delay: .45s }
+.ufo-body i:nth-child(5) { left: 182px; animation-delay: .6s }
+.ufo-beam { position: absolute; left: 10px; top: 70px; width: 200px; height: 430px; clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%);
+  background: linear-gradient(180deg, rgba(180, 255, 200, .65), rgba(180, 255, 200, .08)); opacity: 0; transition: opacity .4s; }
+#ufo.beam .ufo-beam { opacity: 1; }
+#ufo.leave .ufo-beam { opacity: 0; }
+#useless { transition: transform 2.2s cubic-bezier(.5, 0, .7, .4), opacity 2.2s ease-in; }
+#useless.abducted { transform: translate(-40px, -420px) scale(.08) rotate(25deg); opacity: 0; pointer-events: none; }
+#useless label.long { font-size: 16px; white-space: nowrap; }
+#useless.returned { transition: transform 1.8s cubic-bezier(.3, .8, .4, 1), opacity 1s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .shooting-star, .disco-light, .disco-ball, .confetti i, #achievement.show { animation: none; }
+}

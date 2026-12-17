@@ -128,8 +128,8 @@ export class FilesScreen {
     const icons = { root: it.kind === 'usb' ? ic.usb(30) : ic.sd(30), dir: ic.folder(30), video: ic.film(30), audio: ic.music(30), image: ic.image(30) };
     const meta = it.type === 'root' ? (it.kind === 'usb' ? 'USB' : 'karta SD') : it.type === 'dir' ? '' : fmtSize(it.size);
     const name = it.type === 'dir' || it.type === 'root' ? it.name : stripExt(it.name);
-    return `<div class="row${focused}" data-i="${i}">
-      <span class="row-icon">${icons[it.type]}</span>
+    return `<div class="row${focused}" data-i="${i}" style="--i:${i}">
+      <span class="row-icon t-${it.type}">${icons[it.type]}</span>
       <span class="row-name">${esc(name)}</span>
       <span class="row-meta">${meta}</span>
     </div>`;

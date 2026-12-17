@@ -79,6 +79,7 @@ export class Scene {
       <div class="dyson-dark"></div>
       <div class="stars"></div>
       <button class="body-btn sun-btn" aria-label="Słońce">
+        <div class="sun-rays"></div>
         <div class="sun-disc"></div>
         <div class="dyson">
           <div class="dyson-shell"></div>
@@ -99,7 +100,7 @@ export class Scene {
       <div class="particles"></div>`;
     const $ = (s) => this.root.querySelector(s);
     this.el = {
-      sky: $('.sky'), dark: $('.dyson-dark'), stars: $('.stars'), sun: $('.sun-btn'), sunDisc: $('.sun-disc'),
+      sky: $('.sky'), dark: $('.dyson-dark'), stars: $('.stars'), sun: $('.sun-btn'), sunDisc: $('.sun-disc'), rays: $('.sun-rays'),
       dyson: $('.dyson'), clouds: $('.clouds'), moonN: $('.moon-btn.night'), moonD: $('.moon-btn.day'),
       boom: $('.boom'), hills: [...this.root.querySelectorAll('.hills path')], particles: $('.particles'),
     };
@@ -110,8 +111,8 @@ export class Scene {
       stars.push(`<div class="star" style="left:${Math.round(rnd() * 1920)}px;top:${Math.round(rnd() * 640)}px;width:${size}px;height:${size}px;animation-delay:-${(rnd() * 4).toFixed(2)}s"></div>`);
     }
     this.el.stars.innerHTML = stars.join('');
-    this.el.clouds.innerHTML = [0, 1].map((i) => `
-      <div class="cloud" style="top:${130 + i * 60}px;animation-delay:-${i * 80 + 30}s;scale:${0.9 - i * 0.25}">
+    this.el.clouds.innerHTML = [[130, 0.9, 30, ''], [190, 0.65, 110, ''], [80, 0.5, 60, 'far'], [250, 0.42, 190, 'far']].map(([top, sc, delay, cls]) => `
+      <div class="cloud ${cls}" style="top:${top}px;animation-delay:-${delay}s;scale:${sc}">
         <div style="left:0;top:30px;width:200px;height:56px;border-radius:999px"></div>
         <div style="left:40px;top:0;width:90px;height:90px;border-radius:50%"></div>
         <div style="left:100px;top:14px;width:70px;height:70px;border-radius:50%"></div>
@@ -210,6 +211,7 @@ export class Scene {
     this.el.sun.classList.toggle('no-pointer', !sunVisible);
     this.el.sunDisc.style.background = mix('#fff6d8', '#ff9a4a', warm);
     this.el.sunDisc.style.boxShadow = `0 0 80px 30px rgba(255,200,120,${glow.toFixed(2)})`;
+    this.el.rays.style.opacity = (clamp((L - 0.4) * 2) * (1 - dk)).toFixed(2);
     this.el.dyson.style.opacity = Math.min(1, dk * 3).toFixed(2);
     this.el.panels.forEach((p) => p.classList.toggle('on', dk > Number(p.dataset.thr)));
     this.sunVisible = sunVisible;
@@ -271,6 +273,7 @@ export class Scene {
     if (this.sunClicks >= 7) {
       this.sunClicks = 0;
       this.dysonAt = Date.now();
+      this.opts.onDyson?.();
     }
     this.update();
   }

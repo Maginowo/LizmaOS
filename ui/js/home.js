@@ -32,7 +32,8 @@ export class HomeScreen {
     const R = this.ctx.state?.ui.sunrise ?? 10;
     const S = this.ctx.state?.ui.sunset ?? 18;
     const h = now.getHours() + now.getMinutes() / 60;
-    $('greeting').textContent = h < 5 ? 'Dobranoc, kółko' : h < R ? 'Jeszcze przed wschodem, kółko' : h < S ? 'Dzień dobry, kółko' : 'Dobry wieczór, kółko';
+    $('greeting').textContent = this.ctx.secrets.greeting(now)
+      ?? (h < 5 ? 'Dobranoc, kółko' : h < R ? 'Jeszcze przed wschodem, kółko' : h < S ? 'Dzień dobry, kółko' : 'Dobry wieczór, kółko');
     if (this.focus === 'sky' && !this.ctx.scene.focusTarget()) this.setFocus(this.lastTile);
   }
 
@@ -48,9 +49,17 @@ export class HomeScreen {
   }
 
   toggleUseless() {
+    if ($('useless').classList.contains('abducted')) return;
     this.useless = !this.useless;
-    this.quip = (this.quip % (QUIPS.length - 1)) + 1;
+    this.toggles = (this.toggles ?? 0) + 1;
     $('useless-switch').setAttribute('aria-pressed', String(this.useless));
+    if (this.toggles === 15) {
+      $('useless-quip').textContent = 'Dobra, wystarczy. Ktoś tu leci…';
+      this.setFocus(this.lastTile);
+      setTimeout(() => this.ctx.secrets.abductSwitch(), 900);
+      return;
+    }
+    this.quip = (this.quip % (QUIPS.length - 1)) + 1;
     $('useless-quip').textContent = QUIPS[this.quip];
   }
 
@@ -76,7 +85,7 @@ export class HomeScreen {
     if (f === 'files' || f === 'cast') {
       if (key === 'left') this.setFocus('files');
       else if (key === 'right') this.setFocus('cast');
-      else if (key === 'down') this.setFocus('switch');
+      else if (key === 'down' && !$('useless').classList.contains('abducted')) this.setFocus('switch');
       else if (key === 'up' && this.ctx.scene.focusTarget()) this.setFocus('sky');
       else if (key === 'ok') this.ctx.go(f);
       else return false;
@@ -91,6 +100,7 @@ export class HomeScreen {
     if (f === 'sky') {
       if (key === 'down' || key === 'back') this.setFocus(this.lastTile);
       else if (key === 'ok') {
+        if (this.ctx.secrets.wish()) return true;
         this.ctx.scene.activateFocused();
         this.render();
       } else return false;

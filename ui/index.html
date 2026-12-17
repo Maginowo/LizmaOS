@@ -6,6 +6,8 @@
 <title>Liżma OS</title>
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/intro.css">
+<link rel="stylesheet" href="css/fun.css">
 </head>
 <body class="screen-home">
 <div id="stage">
@@ -18,6 +20,7 @@
       <div class="clock">
         <div class="clock-time" id="clock-time">--:--</div>
         <div class="clock-date" id="clock-date"></div>
+        <div class="countdown" id="countdown" hidden></div>
       </div>
     </div>
   </header>
@@ -70,6 +73,14 @@
     </div>
   </section>
 
+  <section id="screen-secrets" class="screen panel" hidden>
+    <div class="panel-head"><h2>Sekrety</h2><div class="crumbs" id="secrets-count"></div></div>
+    <div class="secrets">
+      <div class="ach-grid" id="secrets-ach"></div>
+      <div class="list" id="secrets-list"></div>
+    </div>
+  </section>
+
   <aside id="useless">
     <div class="useless-row">
       <label for="useless-switch">Przełącznik bez funkcji</label>
@@ -104,6 +115,7 @@
 
   <div id="viewer" hidden><img id="viewer-img" alt=""><div class="viewer-caption" id="viewer-caption"></div></div>
   <div id="notice" hidden></div>
+  <div id="achievement" hidden></div>
   <div id="disconnected" hidden>Łączę się z systemem…</div>
   <div id="flash"></div>
 </div>

@@ -171,7 +171,6 @@ Cały zapis instalacji jest w `/var/log/lizmaos-install.log`.
 - **Bluetooth** jest otwarty: każdy w pobliżu może się połączyć i puścić dźwięk.
 - **Rozmycie tła** (efekt szkła) jest domyślnie wyłączone, bo na Pi zwalnia
   animacje. Włączysz je przez `"blur": true` w `/etc/lizmaos/config.json`.
-- **Intra startowe** nie są jeszcze zrobione.
 
 ## Ustawienia
 
@@ -186,7 +185,47 @@ Plik `/etc/lizmaos/config.json`. Po zmianie uruchom `systemctl --user restart li
 | `ui.season` | `auto` albo na stałe `zima`, `wiosna`, `lato`, `jesień`. |
 | `ui.accent` | Kolor akcentu. |
 | `ui.blur` | Efekt rozmycia (wolniejszy). |
+| `ui.intro` | `random` (domyślnie), `off` albo jedno konkretne: `particles`, `terminal`, `ink`, `vhs`, `neon`, `arcade`, `space`, `cube`. |
+| `ui.introSound` | `false` wycisza intra i efekty dźwiękowe. |
 | `youtube.enabled`, `cec.enabled` | Wyłączanie YouTube i pilota CEC. |
+
+## Intra
+
+Przy każdym starcie Pi pokazuje jedno z ośmiu intr, wybrane losowo (nigdy to
+samo dwa razy z rzędu):
+
+- **Cząsteczki**: iskry układają się w logo i wybuchają,
+- **Terminal**: bursztynowy ekran z zabawnym logiem startu,
+- **Atrament**: kolorowe plamy wirują jak tusz w wodzie,
+- **Kaseta VHS**: szum, rozjechane kolory, napis PLAY,
+- **Neon**: litery zapalają się jak neonówki,
+- **Automat**: „wrzuć monetę”, pikselowe litery i melodyjka 8‑bit,
+- **Kosmos**: skok przez gwiazdy do planety z pierścieniem,
+- **Kostka**: wirujący sześcian zamienia się w znaczek OS.
+
+Każde trwa około 6 sekund i ma dźwięk. Dowolny przycisk na pilocie pomija
+intro. Intro zawsze możesz zobaczyć przez **Ustawienia → Pokaż intro**.
+
+## Sekrety
+
+Liżma OS ma kilka ukrytych rzeczy i 9 osiągnięć do zdobycia. Dwie podpowiedzi
+bez psucia zabawy: kliknij słońce **7 razy**, a księżyc **10 razy szybko**.
+
+<details>
+<summary>Pełna lista (spoilery!)</summary>
+
+- **Tajne menu**: w Ustawieniach naciśnij **← siedem razy**. Pokazuje
+  osiągnięcia i pozwala odpalić każde intro albo efekt.
+- **Disco**: na ekranie głównym wpisz pilotem **↑ ↑ ↓ ↓ ← → ← → OK**. Wstecz kończy imprezę.
+- **UFO**: przełącz „Przełącznik bez funkcji” 15 razy.
+- **Spadające gwiazdy**: pojawiają się nocą. Gdy jakaś leci, naciśnij ↑ (niebo) i OK, żeby pomyśleć życzenie.
+- **Święta**:
+  - 24–26 grudnia: choinka,
+  - 31 grudnia: odliczanie do północy, a o północy fajerwerki,
+  - 31 października: dynie,
+  - 17 grudnia: urodziny Liżma OS z konfetti.
+- **Nocny marek**: używaj Liżma OS między 2:00 a 4:00.
+</details>
 
 ## Dla programistów
 
@@ -210,6 +249,8 @@ Potem otwórz w przeglądarce `http://127.0.0.1:8080/`. Przydatne parametry adre
 
 - `?hour=21`: udaje, że jest 21:00,
 - `?speed=600`: czas płynie 600× szybciej,
-- `?season=zima`: wymusza porę roku.
+- `?season=zima`: wymusza porę roku,
+- `?date=2026-12-24`: udaje inną datę (święta),
+- `?intro=neon` albo `?intro=off`: konkretne intro albo bez intra.
 
 Klawiatura działa jak pilot. Testy uruchomisz przez `npm test`.
